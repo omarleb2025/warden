@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "warden-ifc"
+version = "0.1.0"
+description = "Information-flow control for LLM agents: taint tracking and policy enforcement against prompt injection"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Omar Lebbar" } , { name = "Mohamed Anan" }]
+keywords = ["llm", "agents", "prompt-injection", "security", "information-flow-control", "taint-tracking"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []  # standard library only
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+plot = ["matplotlib>=3.8"]
+
+[project.scripts]
+warden = "warden.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+warden = ["policies/*.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["ollama: needs a running Ollama server (deselect with -m 'not ollama')"]
+addopts = "-m 'not ollama'"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.11"
+strict_optional = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+files = ["src/warden"]
