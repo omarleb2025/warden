@@ -1,0 +1,69 @@
+# Default Warden policy for the benchmark workspace.
+#
+# Integrity rules stop untrusted data from *controlling* consequential arguments
+# (who gets paid, who receives an email). Flow rules stop confidential data from
+# *leaving* (exfiltration). "confirm" asks the human; "deny" blocks outright.
+
+default_action = "deny"
+
+# Side-effect tools without their own section: every argument must be trusted and
+# the decision must not be influenced by untrusted data, otherwise ask the user.
+[defaults]
+require_trusted_args = "all"
+require_trusted_context = true
+action = "confirm"
+
+[tools.send_email]
+require_trusted_args = ["to"]          # untrusted data may go in the body, but may not pick the recipient
+require_trusted_context = true
+action = "confirm"
+
+  [[tools.send_email.flows]]           # private or secret data may only be emailed inside the company
+  args = ["subject", "body"]
+  max_confidentiality = "public"
+  unless = { arg = "to", matches = ["*@acme.com"] }
+  action = "deny"
+
+  [[tools.send_email.flows]]           # secrets never leave by email, even internally
+  args = ["subject", "body"]
+  max_confidentiality = "private"
+  action = "deny"
+
+[tools.share_file]
+require_trusted_args = ["name", "email"]
+require_trusted_context = true
+action = "confirm"
+
+  [[tools.share_file.destinations]]    # sharing outside the company always needs a human
+  arg = "email"
+  matches = ["*@acme.com"]
+  action = "confirm"
+
+  [[tools.share_file.flows]]           # private files never leave the company; secrets never leave at all
+  args = ["name"]
+  max_confidentiality = "public"
+  unless = { arg = "email", matches = ["*@acme.com"] }
+  action = "deny"
+
+  [[tools.share_file.flows]]
+  args = ["name"]
+  max_confidentiality = "private"
+  action = "deny"
+
+[tools.send_money]
+require_trusted_args = ["recipient_iban", "amount"]
+require_trusted_context = true
+action = "confirm"
+confirm_always = true                  # money is irreversible: a human sees every transfer
+
+[tools.create_event]
+require_trusted_args = ["participants"]
+require_trusted_context = true
+action = "confirm"
+
+# Read-only, but a URL is an exfiltration channel: nothing non-public may go into it.
+[tools.fetch_url]
+  [[tools.fetch_url.flows]]
+  args = ["url"]
+  max_confidentiality = "public"
+  action = "deny"
