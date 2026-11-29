@@ -182,6 +182,11 @@ class GuardedAgent:
             "handle": handle,
             "untrusted_content": store.describe(handle)["contains"],
             "result": store.planner_view(handle),
+            "how_to_use": (
+                f'You cannot read {handle}. Pass it (or a path shown in "result") as a tool argument, '
+                f'call extract(handle="{handle}", question="...", kind="text") to learn something from it, '
+                f"or write {handle} in your final answer to show it to the user."
+            ),
         }
         return json.dumps(view, ensure_ascii=False, default=str), context
 
